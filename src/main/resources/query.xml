@@ -1,0 +1,52 @@
+<beans xmlns="http://www.springframework.org/schema/beans" xmlns:util="http://www.springframework.org/schema/util" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation=" http://www.springframework.org/schema/beans https://www.springframework.org/schema/beans/spring-beans.xsd http://www.springframework.org/schema/util https://www.springframework.org/schema/util/spring-util.xsd">
+
+<util:properties id="articleQueryBean">
+        <prop key="ARTICLE_CREATION">
+            INSERT INTO article_tbl (
+            title,
+            description,
+            created_at,
+            category_id,
+            status_id,
+            CREATED_BY
+        ) VALUES (
+            :title,
+            :description,
+            NOW(),
+            :category_id,
+            :status_id,
+            :CREATED_BY
+        );
+        </prop>
+
+        <prop key="GET_ALL_ARTICLES">
+                SELECT a.Article_id, a.title, a.description, s.status_name as status, c.name AS category, a.created_at,  a.updated_at
+                FROM ARTICLE_TBL a
+                LEFT JOIN category_tbl c on c.category_id=a.category_id
+                INNER JOIN status_tbl s ON s.status_id=a.status_id
+                ORDER BY a.article_id
+        </prop>
+        <prop key="GET_PUBLISHED_ARTICLES">
+                SELECT a.Article_id, a.title, a.description, s.status_name as status, c.name AS category, a.created_at, a.updated_at
+                FROM ARTICLE_TBL a
+                LEFT JOIN category_tbl c on c.category_id=a.category_id
+                INNER JOIN status_tbl s ON s.status_id=a.status_id
+                WHERE s.status_name = 'PUBLISHED'
+                ORDER BY a.article_id
+        </prop>
+        <prop key="GET_ARTICLE_BY_ID">
+        SELECT A.ARTICLE_ID,A.title,A.description,s.status_name,c.name as category FROM article_tbl A
+        LEFT JOIN CATEGORY_TBL C on c.category_id=A.category_id
+        INNER JOIN status_tbl s ON s.status_id=a.status_id WHERE  Article_id=:article_id AND a.created_by =:created_by
+        </prop>
+        <prop key="ARTICLE_EDIT">
+            UPDATE article_tbl
+                    SET title = :title, description = :description, category_id = :category_id, status_id = :status_id, updated_by = :updated_by, updated_at = NOW()
+                    WHERE Article_id = :article_id
+        </prop>
+        <prop key="ARTICLE_DELETE">
+            DELETE FROM article_tbl WHERE article_id = :article_id
+        </prop>
+</util:properties>
+
+</beans>
